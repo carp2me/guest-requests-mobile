@@ -151,26 +151,25 @@ fun RequestListScreen(
 }
 
 @Composable
-fun RequestCard(x0: RequestSummary, x1: Int, x2: (Long) -> Unit) {
+fun RequestCard(summary: RequestSummary, index: Int, onOpen: (Long) -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .testTag(TestIds.requestsPos(x1))
-            .pointerInput(x0.id) {
-                detectTapGestures(onTap = { x2(x0.id) })
+            .testTag(TestIds.requestsPos(index))
+            .pointerInput(summary.id) {
+                detectTapGestures(onTap = { onOpen(summary.id) })
             },
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                text = x0.fullName,
-                style = MaterialTheme.typography.titleMedium,
+                text = summary.fullName,
                 modifier = Modifier.testTag(TestIds.REQUEST_NAME),
             )
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text(formatDate(x0.validFrom), modifier = Modifier.testTag(TestIds.REQUEST_DATE))
-                Text(formatInterval(x0.validFrom, x0.validTo), modifier = Modifier.testTag(TestIds.REQUEST_TIME))
+                Text(formatDate(summary.validFrom), modifier = Modifier.testTag(TestIds.REQUEST_DATE))
+                Text(formatInterval(summary.validFrom, summary.validTo), modifier = Modifier.testTag(TestIds.REQUEST_TIME))
             }
-            StatusLabel(status = x0.status, tag = TestIds.REQUEST_STATUS)
+            StatusLabel(status = summary.status, tag = TestIds.REQUEST_STATUS)
         }
     }
 }
