@@ -63,8 +63,8 @@ fun RequestListScreen(
     val rlsViewModel = containerViewModel { RequestListViewModel(container) }
 
     LaunchedEffect(Unit) { rlsViewModel.refresh() }
-    LaunchedEffect(rlsViewModel.unauthorizedTick) {
-        if (rlsViewModel.unauthorizedTick) onSessionExpired()
+    LaunchedEffect(rlsViewModel.unauthorized) {
+        if (rlsViewModel.unauthorized) onSessionExpired()
     }
 
     ResumeEffect { rlsViewModel.refresh() }
@@ -199,7 +199,7 @@ class RequestListViewModel(container: AppContainer) : ViewModel() {
         private set
     var errorInitial by mutableStateOf<String?>(null)
         private set
-    var unauthorizedTick by mutableStateOf(false)
+    var unauthorized by mutableStateOf(false)
         private set
 
     fun selectFilter(status: RequestStatus?) {
@@ -215,7 +215,7 @@ class RequestListViewModel(container: AppContainer) : ViewModel() {
         gate.launch(viewModelScope) {
             val code = session.current()
             if (code == null) {
-                unauthorizedTick = true
+                unauthorized = true
                 return@launch
             }
             when (val r = code.let { api.list(it, filter) }) {
@@ -226,7 +226,7 @@ class RequestListViewModel(container: AppContainer) : ViewModel() {
                 }
                 ApiResult.Unauthorized -> {
                     session.clear()
-                    unauthorizedTick = true
+                    unauthorized = true
                 }
                 ApiResult.Network, is ApiResult.Failure -> {
                     if (x0s.isEmpty()) {
