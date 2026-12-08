@@ -57,7 +57,9 @@ fun RequestFormScreen(
     onCreated: () -> Unit,
     onSessionExpired: () -> Unit,
 ) {
-    val rfsViewModel = containerViewModel { RequestFormViewModel(container) }
+    val rfsViewModel = containerViewModel {
+        RequestFormViewModel(container)
+    }
 
     LaunchedEffect(rfsViewModel.created) {
         if (rfsViewModel.created) onCreated()
@@ -350,11 +352,11 @@ class RequestFormViewModel(container: AppContainer) : ViewModel() {
                 validFrom = fromApi,
                 validTo = toApi,
             )
-            when (val r = api.create(code, body)) {
+            when (val ans = api.create(code, body)) {
                 is ApiResult.Success -> created = true
                 is ApiResult.FieldErrors -> {
                     serverErrFields.clear()
-                    serverErrFields.putAll(r.errors)
+                    serverErrFields.putAll(ans.errors)
                     errFullName = null
                     errPhone = null
                     errOrganization = null

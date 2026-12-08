@@ -10,9 +10,9 @@ import kotlinx.coroutines.launch
  * Реализовать. Сигнатуры фиксированы: ими пользуются ViewModel списка и деталей.
  */
 class RefreshGate {
-    private var currentJob: Job ?= null
+    private var nowJob: Job ?= null
     fun launch(scope: CoroutineScope, block: suspend () -> Unit): Job? {
-        if (currentJob?.isActive ?: false){
+        if (nowJob?.isActive ?: false){
             return null
         }
         val job = scope.launch {
@@ -20,15 +20,15 @@ class RefreshGate {
                 block()
             }
             finally {
-                currentJob = null
+                nowJob = null
             }
         }
-        currentJob = job
+        nowJob = job
         return job
     }
 
     fun cancel() {
-        currentJob?.cancel()
-        currentJob = null
+        nowJob?.cancel()
+        nowJob = null
     }
 }

@@ -40,7 +40,9 @@ fun LoginScreen(container: AppContainer, sessionExpired: Boolean, onLoggedIn: ()
     LaunchedEffect(loginViewModel.loggedIn) {
         if(loginViewModel.loggedIn) onLoggedIn()
     }
-    LaunchedEffect(Unit) { loginViewModel.checkSession() }
+    LaunchedEffect(Unit) {
+        loginViewModel.checkSession()
+    }
 
 
     Column(
@@ -59,15 +61,12 @@ fun LoginScreen(container: AppContainer, sessionExpired: Boolean, onLoggedIn: ()
             loginViewModel.error?.let {
                 Text(
                     it, Modifier.testTag(TestIds.AUTH_ERROR)
-//            , MaterialTheme.colorScheme.error
                 )
             }
 
             if (sessionExpired) Text(
                 stringResource(R.string.login_session_expired),
                 Modifier.testTag(TestIds.AUTH_SESSION_EXPIRED)
-//            ,
-//            MaterialTheme.colorScheme.error
             )
             OutlinedTextField(
                 value = loginViewModel.code,

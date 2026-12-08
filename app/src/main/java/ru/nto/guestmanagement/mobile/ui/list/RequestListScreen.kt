@@ -62,12 +62,16 @@ fun RequestListScreen(
 ) {
     val rlsViewModel = containerViewModel { RequestListViewModel(container) }
 
-    LaunchedEffect(Unit) { rlsViewModel.refresh() }
+    LaunchedEffect(Unit) {
+        rlsViewModel.refresh()
+    }
     LaunchedEffect(rlsViewModel.unauthorized) {
         if (rlsViewModel.unauthorized) onSessionExpired()
     }
 
-    ResumeEffect { rlsViewModel.refresh() }
+    ResumeEffect {
+        rlsViewModel.refresh()
+    }
 
     Column(Modifier.fillMaxSize()) {
         Row(
@@ -104,7 +108,7 @@ fun RequestListScreen(
 
         Spacer(Modifier.height(8.dp))
 
-        if (rlsViewModel.errorInitial != null && rlsViewModel.x0s.isEmpty()) {
+        if (rlsViewModel.errorInitial != null && rlsViewModel.summaries.isEmpty()) {
             Column(Modifier.padding(16.dp)) {
                 rlsViewModel.errorInitial?.let {
                     Text(it, modifier = Modifier.testTag(TestIds.REQUESTS_ERROR))
@@ -121,19 +125,20 @@ fun RequestListScreen(
                         .testTag(TestIds.REQUESTS_OFFLINE),
                 )
             }
-            if (rlsViewModel.x0s.isEmpty() && rlsViewModel.initLoaded) {
+            if (rlsViewModel.summaries.isEmpty() && rlsViewModel.initLoaded) {
                 Text(
                     text = stringResource(R.string.list_empty),
                     modifier = Modifier
                         .padding(16.dp)
                         .testTag(TestIds.REQUESTS_EMPTY),
                 )
-            } else {
+            }
+            else {
                 LazyColumn(
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    itemsIndexed(rlsViewModel.x0s) { index, item ->
+                    itemsIndexed(rlsViewModel.summaries) { index, item ->
                         RequestCard(item, index, onOpenDetails)
                     }
                 }
@@ -189,7 +194,7 @@ class RequestListViewModel(container: AppContainer) : ViewModel() {
     private val session = container.session
     private val gate = RefreshGate()
 
-    var x0s by mutableStateOf<List<RequestSummary>>(emptyList())
+    var summaries by mutableStateOf<List<RequestSummary>>(emptyList())
         private set
     var filter by mutableStateOf<RequestStatus?>(null)
         private set
@@ -220,7 +225,7 @@ class RequestListViewModel(container: AppContainer) : ViewModel() {
             }
             when (val r = code.let { api.list(it, filter) }) {
                 is ApiResult.Success -> {
-                    x0s = r.value
+                    summaries = r.value
                     isOfline = false
                     errorInitial = null
                 }
@@ -229,13 +234,14 @@ class RequestListViewModel(container: AppContainer) : ViewModel() {
                     unauthorized = true
                 }
                 ApiResult.Network, is ApiResult.Failure -> {
-                    if (x0s.isEmpty()) {
+                    if (summaries.isEmpty()) {
                         errorInitial = "Не удалось загрузить заявки"
-                    } else {
+                    }
+                    else {
                         isOfline = true
                     }
                 }
-                else -> if (x0s.isEmpty()) errorInitial = "Не удалось загрузить заявки"
+                else -> if (summaries.isEmpty()) errorInitial = "Не удалось загрузить заявки"
             }
             initLoaded = true
         }
