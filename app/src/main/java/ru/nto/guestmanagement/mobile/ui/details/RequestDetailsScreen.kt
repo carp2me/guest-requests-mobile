@@ -73,116 +73,143 @@ fun RequestDetailsScreen(
     ResumeEffect {
         rdsViewModel.refresh()
     }
-
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, top = 40.dp, bottom = 24.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            TextButton(onClick = onBack, modifier = Modifier.testTag(TestIds.DETAILS_BACK)) {
-                Text(stringResource(R.string.action_back))
-            }
-            TextButton(
-                onClick = { rdsViewModel.refresh() },
-                modifier = Modifier.testTag(TestIds.DETAILS_REFRESH),
-            ) { Text(stringResource(R.string.action_refresh)) }
-        }
-
+    LaunchedEffect(Unit) {
+        rdsViewModel.refresh()
+    }
+    Column(Modifier.fillMaxSize()) {
         val details = rdsViewModel.details
-        if (details == null) {
-            if (rdsViewModel.errorInitial != null) {
-                Text(rdsViewModel.errorInitial!!, modifier = Modifier.testTag(TestIds.DETAILS_ERROR))
-                Button(
-                    onClick = { rdsViewModel.refresh() },
-                    modifier = Modifier.testTag(TestIds.DETAILS_RETRY),
-                ) { Text(stringResource(R.string.action_retry)) }
-            }
-            return@Column
-        }
-
-        if (rdsViewModel.offline) {
-            Text(
-                text = stringResource(R.string.offline),
-                modifier = Modifier.testTag(TestIds.DETAILS_OFFLINE),
-            )
-        }
-
-        FieldRow(
-            stringResource(R.string.details_label_id),
-            details.id.toString(),
-            TestIds.DETAILS_ID
-        )
-        FieldRow(
-            stringResource(R.string.details_label_name),
-            details.fullName,
-            TestIds.DETAILS_NAME
-        )
-        FieldRow(
-            stringResource(R.string.details_label_phone),
-            details.phone,
-            TestIds.DETAILS_PHONE
-        )
-        details.organization?.let {
-            FieldRow(
-                stringResource(R.string.details_label_organization),
-                it,
-                TestIds.DETAILS_ORGANIZATION)
-        }
-        FieldRow(
-            stringResource(R.string.details_label_purpose),
-            details.purpose,
-            TestIds.DETAILS_PURPOSE)
-        FieldRow(
-            stringResource(R.string.details_label_from),
-            formatDateTime(details.validFrom),
-            TestIds.DETAILS_VALID_FROM)
-        FieldRow(
-            stringResource(R.string.details_label_to),
-            formatDateTime(details.validTo),
-            TestIds.DETAILS_VALID_TO)
-
-        Row(Modifier.padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.details_label_status) + ":")
-            StatusLabel(details.status, TestIds.DETAILS_STATUS)
-        }
-
-        FieldRow(
-            stringResource(R.string.details_label_created),
-            formatDateTime(details.createdAt),
-            TestIds.DETAILS_CREATED_AT)
-        FieldRow(stringResource(
-            R.string.details_label_updated),
-            formatDateTime(details.updatedAt),
-            TestIds.DETAILS_UPDATED_AT)
-
-        if (details.status == RequestStatus.REJECTED && details.comment != null) {
-            FieldRow(
-                stringResource(R.string.details_label_comment),
-                details.comment,
-                TestIds.DETAILS_COMMENT)
-        }
-
-        rdsViewModel.cancelError?.let { message ->
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag(TestIds.DETAILS_CANCEL_ERROR),
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer
-                )
-            ) {
-                Row(
-                    modifier = Modifier.padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = message,
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        style = MaterialTheme.typography.bodyMedium
+        Column(
+            Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(start = 24.dp, end = 24.dp, top = 40.dp, bottom = 24.dp)
+        ) {
+            rdsViewModel.cancelError?.let { message ->
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag(TestIds.DETAILS_CANCEL_ERROR),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer
                     )
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = message,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
                 }
             }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                TextButton(onClick = onBack, modifier = Modifier.testTag(TestIds.DETAILS_BACK)) {
+                    Text(stringResource(R.string.action_back))
+                }
+                TextButton(
+                    onClick = { rdsViewModel.refresh() },
+                    modifier = Modifier.testTag(TestIds.DETAILS_REFRESH),
+                ) { Text(stringResource(R.string.action_refresh)) }
+            }
+
+
+            if (details == null) {
+                if (rdsViewModel.errorInitial != null) {
+                    rdsViewModel.errorInitial?.let {
+                        Text(it,
+                            modifier = Modifier.testTag(TestIds.DETAILS_ERROR))
+                    }
+                    Button(
+                        onClick = { rdsViewModel.refresh() },
+                        modifier = Modifier.testTag(TestIds.DETAILS_RETRY),
+                    ) { Text(stringResource(R.string.action_retry)) }
+                }
+                return@Column
+            }
+
+            if (rdsViewModel.offline) {
+                Text(
+                    text = stringResource(R.string.offline),
+                    modifier = Modifier.testTag(TestIds.DETAILS_OFFLINE),
+                )
+            }
+
+
+            FieldRow(
+                stringResource(R.string.details_label_id),
+                details.id.toString(),
+                TestIds.DETAILS_ID
+            )
+            FieldRow(
+                stringResource(R.string.details_label_name),
+                details.fullName,
+                TestIds.DETAILS_NAME
+            )
+            FieldRow(
+                stringResource(R.string.details_label_phone),
+                details.phone,
+                TestIds.DETAILS_PHONE
+            )
+            details.organization?.let {
+                FieldRow(
+                    stringResource(R.string.details_label_organization),
+                    it,
+                    TestIds.DETAILS_ORGANIZATION
+                )
+            }
+            FieldRow(
+                stringResource(R.string.details_label_purpose),
+                details.purpose,
+                TestIds.DETAILS_PURPOSE
+            )
+            FieldRow(
+                stringResource(R.string.details_label_from),
+                formatDateTime(details.validFrom),
+                TestIds.DETAILS_VALID_FROM
+            )
+            FieldRow(
+                stringResource(R.string.details_label_to),
+                formatDateTime(details.validTo),
+                TestIds.DETAILS_VALID_TO
+            )
+
+            Row(
+                Modifier.padding(vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(stringResource(R.string.details_label_status) + ":")
+                StatusLabel(details.status, TestIds.DETAILS_STATUS)
+            }
+
+            FieldRow(
+                stringResource(R.string.details_label_created),
+                formatDateTime(details.createdAt),
+                TestIds.DETAILS_CREATED_AT
+            )
+            FieldRow(
+                stringResource(
+                    R.string.details_label_updated
+                ),
+                formatDateTime(details.updatedAt),
+                TestIds.DETAILS_UPDATED_AT
+            )
+
+            if (details.status == RequestStatus.REJECTED && details.comment != null) {
+                FieldRow(
+                    stringResource(R.string.details_label_comment),
+                    details.comment,
+                    TestIds.DETAILS_COMMENT
+                )
+            }
         }
 
-        if (details.status == RequestStatus.PENDING) {
+
+
+        if (details?.status == RequestStatus.PENDING) {
             Button(
                 onClick = { rdsViewModel.showConfirm = true },
                 modifier = Modifier
@@ -290,8 +317,10 @@ class RequestDetailsViewModel(container: AppContainer, private val id: Long) : V
                 }
                 is ApiResult.Conflict -> {
                     cancelError = "Заявка уже рассмотрена"
-                    val anss = api.get(code, id)
-                    if (anss is ApiResult.Success) details = anss.value
+                    when (val anss = api.get(code, id)) {
+                        is ApiResult.Success -> details = anss.value
+                        else -> details = details?.copy(status = RequestStatus.CANCELLED)
+                    }
                 }
                 ApiResult.Unauthorized -> {
                     session.clear()
