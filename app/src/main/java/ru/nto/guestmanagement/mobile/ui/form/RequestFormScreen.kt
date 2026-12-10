@@ -83,7 +83,7 @@ fun RequestFormScreen(
             .fillMaxSize()
             .imePadding()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            .padding(start = 24.dp, end = 24.dp, top = 40.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         TextButton(onClick = onBack, modifier = Modifier.testTag(TestIds.FORM_BACK)) {

@@ -17,9 +17,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -27,6 +31,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -69,7 +74,7 @@ fun RequestDetailsScreen(
         rdsViewModel.refresh()
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, top = 40.dp, bottom = 24.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             TextButton(onClick = onBack, modifier = Modifier.testTag(TestIds.DETAILS_BACK)) {
                 Text(stringResource(R.string.action_back))
@@ -154,11 +159,27 @@ fun RequestDetailsScreen(
                 TestIds.DETAILS_COMMENT)
         }
 
-        rdsViewModel.cancelError?.let {
-            Text(
-                text = it,
-                modifier = Modifier.testTag(TestIds.DETAILS_CANCEL_ERROR),
-            )
+        rdsViewModel.cancelError?.let { message ->
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag(TestIds.DETAILS_CANCEL_ERROR),
+                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.errorContainer
+                )
+            ) {
+                Row(
+                    modifier = Modifier.padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = message,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            }
         }
 
         if (details.status == RequestStatus.PENDING) {
@@ -179,7 +200,10 @@ fun RequestDetailsScreen(
             text = { Text(stringResource(R.string.details_cancel_text)) },
             confirmButton = {
                 TextButton(
-                    onClick = { rdsViewModel.showConfirm = false; rdsViewModel.cancel() },
+                    onClick = {
+                        rdsViewModel.showConfirm = false
+                        rdsViewModel.cancel()
+                    },
                     modifier = Modifier.testTag(TestIds.DETAILS_CANCEL_CONFIRM),
                 ) { Text(stringResource(R.string.details_cancel)) }
             },
