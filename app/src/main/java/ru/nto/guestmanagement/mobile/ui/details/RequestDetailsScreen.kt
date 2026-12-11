@@ -73,9 +73,7 @@ fun RequestDetailsScreen(
     ResumeEffect {
         rdsViewModel.refresh()
     }
-    LaunchedEffect(Unit) {
-        rdsViewModel.refresh()
-    }
+    
     Column(Modifier.fillMaxSize()) {
         val details = rdsViewModel.details
         Column(
@@ -287,7 +285,7 @@ class RequestDetailsViewModel(container: AppContainer, private val id: Long) : V
                     session.clear()
                     unauthorized = true
                 }
-                ApiResult.NotFound -> if (details == null) errorInitial = "Не удалось загрузить заявку"
+                ApiResult.NotFound -> if (details == null) errorInitial = "Не удалось загрузить заявку" else offline=true
 
                 ApiResult.Network, is ApiResult.Failure -> {
                     if (details == null) {
@@ -297,7 +295,7 @@ class RequestDetailsViewModel(container: AppContainer, private val id: Long) : V
                         offline = true
                     }
                 }
-                else -> if (details == null) errorInitial = "Не удалось загрузить заявку"
+                else -> if (details == null) errorInitial = "Не удалось загрузить заявку" else offline=true
             }
         }
     }
@@ -314,11 +312,12 @@ class RequestDetailsViewModel(container: AppContainer, private val id: Long) : V
                     details = ans.value
                     cancelError = null
                     offline = false
+                    errorInitial=null
                 }
                 is ApiResult.Conflict -> {
                     cancelError = "Заявка уже рассмотрена"
                     when (val anss = api.get(code, id)) {
-                        is ApiResult.Success -> details = anss.value
+                        is ApiResult.Success -> details = anss.value; offline=false; errorInitial=null
                         else -> details = details?.copy(status = RequestStatus.CANCELLED)
                     }
                 }
@@ -326,7 +325,7 @@ class RequestDetailsViewModel(container: AppContainer, private val id: Long) : V
                     session.clear()
                     unauthorized = true
                 }
-                ApiResult.Network -> cancelError = "Не удалось отменить заявку: нет связи"
+                ApiResult.Network -> cancelError = "Не удалось отменить заявку: нет связи"; offline=true
                 else -> cancelError = "Не удалось отменить заявку. Попробуйте ещё раз"
             }
         }
